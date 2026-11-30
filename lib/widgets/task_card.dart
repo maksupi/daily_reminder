@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/task.dart';
-import '../utils/format.dart';
 import 'priority_chip.dart';
 
-/// Widget dipakai berulang untuk setiap tugas.
+/// Satu baris tugas. Dipakai berulang dengan data yang berbeda.
 class TaskCard extends StatelessWidget {
   const TaskCard({
     super.key,
@@ -19,19 +18,57 @@ class TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      child: ListTile(
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final muted = scheme.onSurfaceVariant;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
         onTap: onTap,
-        leading: Checkbox(value: task.isDone, onChanged: (_) => onToggle()),
-        title: Text(
-          task.title,
-          style: TextStyle(
-            decoration: task.isDone ? TextDecoration.lineThrough : null,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(4, 8, 8, 8),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+          ),
+          child: Row(
+            children: [
+              Checkbox(
+                value: task.isDone,
+                shape: const CircleBorder(),
+                onChanged: (_) => onToggle(),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      task.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: task.isDone ? muted : scheme.onSurface,
+                        decoration:
+                            task.isDone ? TextDecoration.lineThrough : null,
+                      ),
+                    ),
+                    if (task.description.isNotEmpty)
+                      Text(
+                        task.description,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.bodyMedium?.copyWith(color: muted),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              PriorityChip(priority: task.priority),
+            ],
           ),
         ),
-        subtitle: Text('Tenggat: ${formatDate(task.dueDate)}'),
-        trailing: PriorityChip(priority: task.priority),
       ),
     );
   }

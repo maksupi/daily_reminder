@@ -1,18 +1,26 @@
 import 'package:flutter/material.dart';
 
+import 'data/task_repository.dart';
+import 'data/task_storage.dart';
 import 'screens/task_list_screen.dart';
+import 'theme/app_theme.dart';
 
-void main() => runApp(const DailyReminderApp());
+void main() {
+  runApp(DailyReminderApp(repository: TaskRepository(TaskStorage())));
+}
 
 class DailyReminderApp extends StatelessWidget {
-  const DailyReminderApp({super.key});
+  const DailyReminderApp({super.key, required this.repository});
+
+  final TaskRepository repository;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Daily Reminder',
-      theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-      home: const TaskListScreen(),
+      debugShowCheckedModeBanner: false,
+      theme: buildAppTheme(),
+      home: TaskListScreen(repository: repository),
     );
   }
 }

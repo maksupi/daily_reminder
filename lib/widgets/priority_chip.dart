@@ -1,26 +1,43 @@
 import 'package:flutter/material.dart';
 
 import '../models/task.dart';
+import '../theme/app_theme.dart';
 
+/// Penanda level tugas: titik berwarna dan label dalam pil tipis.
 class PriorityChip extends StatelessWidget {
   const PriorityChip({super.key, required this.priority});
 
   final Priority priority;
 
-  Color get _color => switch (priority) {
-        Priority.rendah => Colors.green,
-        Priority.sedang => Colors.orange,
-        Priority.tinggi => Colors.red,
-      };
-
   @override
   Widget build(BuildContext context) {
-    return Chip(
-      label: Text(priority.label),
-      labelStyle: const TextStyle(color: Colors.white, fontSize: 12),
-      backgroundColor: _color,
-      side: BorderSide.none,
-      visualDensity: VisualDensity.compact,
+    final color = priorityColor(priority);
+    final tint = Color.alphaBlend(color.withAlpha(36), Colors.white);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: tint,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 6),
+          Text(
+            priority.label,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+          ),
+        ],
+      ),
     );
   }
 }
